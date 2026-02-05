@@ -6,6 +6,84 @@ import {
   FileText, Heart 
 } from 'lucide-react';
 
+// --- KOMPONEN INPUT DIPINDAHKAN KE LUAR (FIX CURSOR ISSUE) ---
+
+const InputField = ({ 
+  label, name, type = "text", placeholder, 
+  required = true, width = "full", isNumber = false, icon: Icon,
+  value, onChange 
+}) => {
+  
+  const handleNumberInput = (e) => {
+    const val = e.target.value;
+    if (val === '' || /^[0-9\b]+$/.test(val)) {
+      onChange(e);
+    }
+  };
+
+  return (
+    <div className={`w-full ${width === 'half' ? 'md:col-span-1' : 'md:col-span-2'}`}>
+      <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <div className="relative group">
+        {Icon && (
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+            <Icon size={18} />
+          </div>
+        )}
+        <input
+          type={isNumber ? "text" : type}
+          inputMode={isNumber ? "numeric" : undefined}
+          name={name}
+          value={value} // Menggunakan props value yang dilempar dari App
+          onChange={isNumber ? handleNumberInput : onChange} // Menggunakan props onChange
+          placeholder={placeholder}
+          required={required}
+          className={`w-full ${Icon ? 'pl-10' : 'pl-4'} pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 
+            focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all shadow-sm hover:border-indigo-300`}
+        />
+      </div>
+    </div>
+  );
+};
+
+const SelectField = ({ label, name, options, width = "full", required = true, value, onChange }) => (
+  <div className={`w-full ${width === 'half' ? 'md:col-span-1' : 'md:col-span-2'}`}>
+    <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">
+      {label} {required && <span className="text-red-500">*</span>}
+    </label>
+    <div className="relative">
+      <select
+        name={name}
+        value={value}
+        onChange={onChange}
+        required={required}
+        className="w-full pl-4 pr-10 py-3 bg-white border border-slate-200 rounded-xl text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none appearance-none transition-all shadow-sm cursor-pointer hover:border-indigo-300"
+      >
+        {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+      </select>
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+      </div>
+    </div>
+  </div>
+);
+
+const SectionTitle = ({ icon: Icon, title, subtitle }) => (
+  <div className="mb-8 pb-4 border-b border-slate-100">
+    <div className="flex items-center gap-3 text-indigo-700 mb-2">
+      <div className="p-2 bg-indigo-50 rounded-lg">
+        <Icon size={24} />
+      </div>
+      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+    </div>
+    <p className="text-slate-500 text-sm ml-1">{subtitle}</p>
+  </div>
+);
+
+// --- KOMPONEN UTAMA ---
+
 export default function App() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,81 +160,6 @@ export default function App() {
     }
   };
 
-  // --- KOMPONEN INPUT MENGGUNAKAN GRID COL-SPAN ---
-  const InputField = ({ 
-    label, name, type = "text", placeholder, 
-    required = true, width = "full", isNumber = false, icon: Icon 
-  }) => {
-    
-    const handleNumberInput = (e) => {
-      const val = e.target.value;
-      if (val === '' || /^[0-9\b]+$/.test(val)) {
-        handleChange(e);
-      }
-    };
-
-    return (
-      // RESPONSIVE UPDATE: Menggunakan col-span yang adaptif
-      <div className={`w-full ${width === 'half' ? 'md:col-span-1' : 'md:col-span-2'}`}>
-        <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-        <div className="relative group">
-          {Icon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-500 transition-colors">
-              <Icon size={18} />
-            </div>
-          )}
-          <input
-            type={isNumber ? "text" : type}
-            inputMode={isNumber ? "numeric" : undefined}
-            name={name}
-            value={formData[name]}
-            onChange={isNumber ? handleNumberInput : handleChange}
-            placeholder={placeholder}
-            required={required}
-            className={`w-full ${Icon ? 'pl-10' : 'pl-4'} pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 
-              focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all shadow-sm hover:border-indigo-300`}
-          />
-        </div>
-      </div>
-    );
-  };
-
-  const SelectField = ({ label, name, options, width = "full", required = true }) => (
-    <div className={`w-full ${width === 'half' ? 'md:col-span-1' : 'md:col-span-2'}`}>
-      <label className="block text-sm font-semibold text-slate-700 mb-2 ml-1">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      <div className="relative">
-        <select
-          name={name}
-          value={formData[name]}
-          onChange={handleChange}
-          required={required}
-          className="w-full pl-4 pr-10 py-3 bg-white border border-slate-200 rounded-xl text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none appearance-none transition-all shadow-sm cursor-pointer hover:border-indigo-300"
-        >
-          {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-        </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-          <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-        </div>
-      </div>
-    </div>
-  );
-
-  const SectionTitle = ({ icon: Icon, title, subtitle }) => (
-    <div className="mb-8 pb-4 border-b border-slate-100">
-      <div className="flex items-center gap-3 text-indigo-700 mb-2">
-        <div className="p-2 bg-indigo-50 rounded-lg">
-          <Icon size={24} />
-        </div>
-        <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-      </div>
-      <p className="text-slate-500 text-sm ml-1">{subtitle}</p>
-    </div>
-  );
-
   // --- OPSI-OPSI DROPDOWN ---
   const optsPendidikan = ['Tidak Sekolah', 'SD/Sederajat', 'SMP/Sederajat', 'SMA/Sederajat', 'D1', 'D2', 'D3', 'D4/S1', 'S2', 'S3'];
   const optsPekerjaan = ['Tidak Bekerja', 'Nelayan', 'Petani', 'Peternak', 'PNS/TNI/Polri', 'Karyawan Swasta', 'Pedagang/Wiraswasta', 'Wiraswasta', 'Buruh', 'Pensiunan', 'Tenaga Kerja Indonesia (TKI)', 'Lainnya'];
@@ -183,7 +186,6 @@ export default function App() {
 
   return (
     <>
-      {/* GLOBAL STYLE OVERRIDE: Memaksa layout full-width untuk mengatasi default Vite CSS */}
       <style dangerouslySetInnerHTML={{__html: `
         html, body, #root {
           width: 100%;
@@ -203,7 +205,6 @@ export default function App() {
       <div className="min-h-screen w-full bg-[#F3F4F6] py-6 px-4 sm:px-6 lg:px-8 font-sans text-slate-800">
         <div className="max-w-5xl mx-auto">
           
-          {/* Step Indicator */}
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6 mb-6 sticky top-4 z-20">
             <div className="flex justify-between items-end mb-3">
               <div>
@@ -220,7 +221,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Form Container */}
           <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
             <div className="p-4 sm:p-8 md:p-10">
               <form onSubmit={handleSubmit}>
@@ -230,16 +230,16 @@ export default function App() {
                   <div className="animate-fadeIn">
                     <SectionTitle icon={User} title="Identitas Diri" subtitle="Mohon isi data sesuai dengan Akta Kelahiran dan Kartu Keluarga." />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
-                      <InputField name="namaLengkap" label="Nama Lengkap" placeholder="Contoh: Budi Santoso" icon={User} />
+                      <InputField label="Nama Lengkap" name="namaLengkap" value={formData.namaLengkap} onChange={handleChange} placeholder="Contoh: Budi Santoso" icon={User} />
                       
-                      <InputField name="nisn" label="NISN" placeholder="10 digit angka" width="half" isNumber={true} icon={Hash} />
-                      <InputField name="nik" label="NIK Siswa" placeholder="16 digit sesuai KK" width="half" isNumber={true} icon={Hash} />
+                      <InputField label="NISN" name="nisn" value={formData.nisn} onChange={handleChange} placeholder="10 digit angka" width="half" isNumber={true} icon={Hash} />
+                      <InputField label="NIK Siswa" name="nik" value={formData.nik} onChange={handleChange} placeholder="16 digit sesuai KK" width="half" isNumber={true} icon={Hash} />
                       
-                      <InputField name="tempatLahir" label="Tempat Lahir" placeholder="Kota/Kabupaten kelahiran" width="half" icon={MapPin} />
-                      <InputField name="tanggalLahir" label="Tanggal Lahir" type="date" width="half" />
+                      <InputField label="Tempat Lahir" name="tempatLahir" value={formData.tempatLahir} onChange={handleChange} placeholder="Kota/Kabupaten kelahiran" width="half" icon={MapPin} />
+                      <InputField label="Tanggal Lahir" name="tanggalLahir" value={formData.tanggalLahir} onChange={handleChange} type="date" width="half" />
                       
-                      <InputField name="noAkta" label="No. Reg. Akta Lahir" placeholder="Contoh: 1234/KLT/2010" width="half" icon={FileText} />
-                      <SelectField name="kebutuhanKhusus" label="Berkebutuhan Khusus" width="half" 
+                      <InputField label="No. Reg. Akta Lahir" name="noAkta" value={formData.noAkta} onChange={handleChange} placeholder="Contoh: 1234/KLT/2010" width="half" icon={FileText} />
+                      <SelectField label="Berkebutuhan Khusus" name="kebutuhanKhusus" value={formData.kebutuhanKhusus} onChange={handleChange} width="half" 
                         options={['Tidak Ada', 'Netra', 'Rungu', 'Grahita Ringan', 'Grahita Sedang', 'Daksa Ringan', 'Daksa Sedang', 'Laras', 'Wicara', 'Hiperaktif', 'Cerdas Istimewa', 'Bakat Istimewa', 'Kesulitan Belajar', 'Narkoba', 'Indigo', 'Down Syndrome', 'Autis']} />
                     </div>
                   </div>
@@ -250,24 +250,24 @@ export default function App() {
                   <div className="animate-fadeIn">
                     <SectionTitle icon={MapPin} title="Domisili & Kontak" subtitle="Alamat tempat tinggal siswa saat ini." />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
-                      <InputField name="alamat" label="Alamat Lengkap" placeholder="Jalan, Gang, atau Blok" icon={MapPin} />
+                      <InputField label="Alamat Lengkap" name="alamat" value={formData.alamat} onChange={handleChange} placeholder="Jalan, Gang, atau Blok" icon={MapPin} />
                       
-                      <InputField name="rt" label="RT" placeholder="001" width="half" isNumber={true} />
-                      <InputField name="rw" label="RW" placeholder="005" width="half" isNumber={true} />
+                      <InputField label="RT" name="rt" value={formData.rt} onChange={handleChange} placeholder="001" width="half" isNumber={true} />
+                      <InputField label="RW" name="rw" value={formData.rw} onChange={handleChange} placeholder="005" width="half" isNumber={true} />
                       
-                      <InputField name="dusun" label="Dusun/Lingkungan" placeholder="Nama Dusun" width="half" />
-                      <InputField name="kelurahan" label="Desa/Kelurahan" placeholder="Nama Kelurahan" width="half" />
-                      <InputField name="kecamatan" label="Kecamatan" placeholder="Nama Kecamatan" width="half" />
-                      <InputField name="kodePos" label="Kode Pos" placeholder="Contoh: 41256" width="half" isNumber={true} />
+                      <InputField label="Dusun/Lingkungan" name="dusun" value={formData.dusun} onChange={handleChange} placeholder="Nama Dusun" width="half" />
+                      <InputField label="Desa/Kelurahan" name="kelurahan" value={formData.kelurahan} onChange={handleChange} placeholder="Nama Kelurahan" width="half" />
+                      <InputField label="Kecamatan" name="kecamatan" value={formData.kecamatan} onChange={handleChange} placeholder="Nama Kecamatan" width="half" />
+                      <InputField label="Kode Pos" name="kodePos" value={formData.kodePos} onChange={handleChange} placeholder="Contoh: 41256" width="half" isNumber={true} />
                       
                       <div className="md:col-span-2 w-full h-px bg-slate-100 my-2"></div>
 
-                      <SelectField name="tempatTinggal" label="Tempat Tinggal" options={optsTinggal} width="half" />
-                      <SelectField name="transportasi" label="Moda Transportasi" options={optsTransport} width="half" />
+                      <SelectField label="Tempat Tinggal" name="tempatTinggal" value={formData.tempatTinggal} onChange={handleChange} options={optsTinggal} width="half" />
+                      <SelectField label="Moda Transportasi" name="transportasi" value={formData.transportasi} onChange={handleChange} options={optsTransport} width="half" />
                       
-                      <InputField name="hp" label="Nomor HP/WA Aktif" placeholder="0812xxxxxxxx" width="half" isNumber={true} icon={Phone} />
-                      <InputField name="teleponRumah" label="Telepon Rumah" placeholder="021xxxxxxx (Opsional)" width="half" isNumber={true} required={false} icon={Phone} />
-                      <InputField name="email" label="Alamat Email" type="email" placeholder="nama@email.com" icon={Mail} required={false} />
+                      <InputField label="Nomor HP/WA Aktif" name="hp" value={formData.hp} onChange={handleChange} placeholder="0812xxxxxxxx" width="half" isNumber={true} icon={Phone} />
+                      <InputField label="Telepon Rumah" name="teleponRumah" value={formData.teleponRumah} onChange={handleChange} placeholder="021xxxxxxx (Opsional)" width="half" isNumber={true} required={false} icon={Phone} />
+                      <InputField label="Alamat Email" name="email" value={formData.email} onChange={handleChange} type="email" placeholder="nama@email.com" icon={Mail} required={false} />
                     </div>
                   </div>
                 )}
@@ -284,12 +284,12 @@ export default function App() {
                         <User size={20} className="text-blue-500" /> Data Ayah Kandung
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
-                        <InputField name="ayahNama" label="Nama Ayah" placeholder="Sesuai KTP/KK" width="half" />
-                        <InputField name="ayahNik" label="NIK Ayah" placeholder="16 digit angka" width="half" isNumber={true} />
-                        <InputField name="ayahTahunLahir" label="Tahun Lahir" placeholder="Contoh: 1975" width="half" isNumber={true} />
-                        <SelectField name="ayahPendidikan" label="Pendidikan Terakhir" width="half" options={optsPendidikan} />
-                        <SelectField name="ayahPekerjaan" label="Pekerjaan Utama" width="half" options={optsPekerjaan} />
-                        <SelectField name="ayahPenghasilan" label="Rata-rata Penghasilan" width="half" options={optsPenghasilan} />
+                        <InputField label="Nama Ayah" name="ayahNama" value={formData.ayahNama} onChange={handleChange} placeholder="Sesuai KTP/KK" width="half" />
+                        <InputField label="NIK Ayah" name="ayahNik" value={formData.ayahNik} onChange={handleChange} placeholder="16 digit angka" width="half" isNumber={true} />
+                        <InputField label="Tahun Lahir" name="ayahTahunLahir" value={formData.ayahTahunLahir} onChange={handleChange} placeholder="Contoh: 1975" width="half" isNumber={true} />
+                        <SelectField label="Pendidikan Terakhir" name="ayahPendidikan" value={formData.ayahPendidikan} onChange={handleChange} width="half" options={optsPendidikan} />
+                        <SelectField label="Pekerjaan Utama" name="ayahPekerjaan" value={formData.ayahPekerjaan} onChange={handleChange} width="half" options={optsPekerjaan} />
+                        <SelectField label="Rata-rata Penghasilan" name="ayahPenghasilan" value={formData.ayahPenghasilan} onChange={handleChange} width="half" options={optsPenghasilan} />
                       </div>
                     </div>
 
@@ -300,12 +300,12 @@ export default function App() {
                         <User size={20} className="text-pink-500" /> Data Ibu Kandung
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
-                        <InputField name="ibuNama" label="Nama Ibu" placeholder="Sesuai KTP/KK" width="half" />
-                        <InputField name="ibuNik" label="NIK Ibu" placeholder="16 digit angka" width="half" isNumber={true} />
-                        <InputField name="ibuTahunLahir" label="Tahun Lahir" placeholder="Contoh: 1980" width="half" isNumber={true} />
-                        <SelectField name="ibuPendidikan" label="Pendidikan Terakhir" width="half" options={optsPendidikan} />
-                        <SelectField name="ibuPekerjaan" label="Pekerjaan Utama" width="half" options={optsPekerjaan} />
-                        <SelectField name="ibuPenghasilan" label="Rata-rata Penghasilan" width="half" options={optsPenghasilan} />
+                        <InputField label="Nama Ibu" name="ibuNama" value={formData.ibuNama} onChange={handleChange} placeholder="Sesuai KTP/KK" width="half" />
+                        <InputField label="NIK Ibu" name="ibuNik" value={formData.ibuNik} onChange={handleChange} placeholder="16 digit angka" width="half" isNumber={true} />
+                        <InputField label="Tahun Lahir" name="ibuTahunLahir" value={formData.ibuTahunLahir} onChange={handleChange} placeholder="Contoh: 1980" width="half" isNumber={true} />
+                        <SelectField label="Pendidikan Terakhir" name="ibuPendidikan" value={formData.ibuPendidikan} onChange={handleChange} width="half" options={optsPendidikan} />
+                        <SelectField label="Pekerjaan Utama" name="ibuPekerjaan" value={formData.ibuPekerjaan} onChange={handleChange} width="half" options={optsPekerjaan} />
+                        <SelectField label="Rata-rata Penghasilan" name="ibuPenghasilan" value={formData.ibuPenghasilan} onChange={handleChange} width="half" options={optsPenghasilan} />
                       </div>
                     </div>
                   </div>
@@ -342,12 +342,12 @@ export default function App() {
                       <div className="bg-white p-4 sm:p-6 rounded-2xl border-2 border-dashed border-slate-300 animate-slideDown">
                         <h3 className="font-bold text-slate-700 mb-6 border-b pb-2">Detail Data Wali</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-5">
-                          <InputField name="waliNama" label="Nama Wali" placeholder="Nama Lengkap" width="half" />
-                          <InputField name="waliNik" label="NIK Wali" placeholder="16 digit angka" width="half" isNumber={true} />
-                          <InputField name="waliTahunLahir" label="Tahun Lahir" placeholder="Contoh: 1970" width="half" isNumber={true} />
-                          <SelectField name="waliPendidikan" label="Pendidikan" width="half" options={optsPendidikan} />
-                          <SelectField name="waliPekerjaan" label="Pekerjaan" width="half" options={optsPekerjaan} />
-                          <SelectField name="waliPenghasilan" label="Penghasilan" width="half" options={optsPenghasilan} />
+                          <InputField label="Nama Wali" name="waliNama" value={formData.waliNama} onChange={handleChange} placeholder="Nama Lengkap" width="half" />
+                          <InputField label="NIK Wali" name="waliNik" value={formData.waliNik} onChange={handleChange} placeholder="16 digit angka" width="half" isNumber={true} />
+                          <InputField label="Tahun Lahir" name="waliTahunLahir" value={formData.waliTahunLahir} onChange={handleChange} placeholder="Contoh: 1970" width="half" isNumber={true} />
+                          <SelectField label="Pendidikan" name="waliPendidikan" value={formData.waliPendidikan} onChange={handleChange} width="half" options={optsPendidikan} />
+                          <SelectField label="Pekerjaan" name="waliPekerjaan" value={formData.waliPekerjaan} onChange={handleChange} width="half" options={optsPekerjaan} />
+                          <SelectField label="Penghasilan" name="waliPenghasilan" value={formData.waliPenghasilan} onChange={handleChange} width="half" options={optsPenghasilan} />
                         </div>
                       </div>
                     ) : (
@@ -374,10 +374,10 @@ export default function App() {
                           </h3>
                           {/* RESPONSIVE UPDATE: Menggunakan lg:grid-cols-2 agar di Tablet (md) tetap 1 kolom sehingga tidak sempit */}
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
-                            <InputField name="sekolahAsal" label="Nama Sekolah Asal" placeholder="SMP/MTS..." />
-                            <InputField name="alamatSekolahAsal" label="Alamat Sekolah" placeholder="Lokasi sekolah asal" required={false} />
-                            <InputField name="noIjazah" label="No. Seri Ijazah" placeholder="DN-XX Dlx..." />
-                            <InputField name="noAkta" label="No. Peserta UN SMP" placeholder="Jika ada" required={false} />
+                            <InputField label="Nama Sekolah Asal" name="sekolahAsal" value={formData.sekolahAsal} onChange={handleChange} placeholder="SMP/MTS..." />
+                            <InputField label="Alamat Sekolah" name="alamatSekolahAsal" value={formData.alamatSekolahAsal} onChange={handleChange} placeholder="Lokasi sekolah asal" required={false} />
+                            <InputField label="No. Seri Ijazah" name="noIjazah" value={formData.noIjazah} onChange={handleChange} placeholder="DN-XX Dlx..." />
+                            <InputField label="No. Peserta UN SMP" name="noAkta" value={formData.noAkta} onChange={handleChange} placeholder="Jika ada" required={false} />
                           </div>
                         </div>
 
@@ -387,8 +387,8 @@ export default function App() {
                           </h3>
                           {/* RESPONSIVE UPDATE: Menggunakan lg:grid-cols-2 */}
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
-                            <InputField name="jarakSekolah" label="Jarak (KM)" placeholder="1.5" width="half" isNumber={true} />
-                            <InputField name="waktuTempuh" label="Waktu (Menit)" placeholder="30" width="half" isNumber={true} />
+                            <InputField label="Jarak (KM)" name="jarakSekolah" value={formData.jarakSekolah} onChange={handleChange} placeholder="1.5" width="half" isNumber={true} />
+                            <InputField label="Waktu (Menit)" name="waktuTempuh" value={formData.waktuTempuh} onChange={handleChange} placeholder="30" width="half" isNumber={true} />
                           </div>
                         </div>
                       </div>
@@ -401,9 +401,9 @@ export default function App() {
                           </h3>
                           {/* RESPONSIVE UPDATE: Menggunakan lg:grid-cols-2 */}
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
-                            <InputField name="beratBadan" label="Berat (Kg)" placeholder="45" width="half" isNumber={true} />
-                            <InputField name="tinggiBadan" label="Tinggi (cm)" placeholder="155" width="half" isNumber={true} />
-                            <InputField name="lingkarKepala" label="Lingkar Kepala (cm)" placeholder="50" width="full" isNumber={true} />
+                            <InputField label="Berat (Kg)" name="beratBadan" value={formData.beratBadan} onChange={handleChange} placeholder="45" width="half" isNumber={true} />
+                            <InputField label="Tinggi (cm)" name="tinggiBadan" value={formData.tinggiBadan} onChange={handleChange} placeholder="155" width="half" isNumber={true} />
+                            <InputField label="Lingkar Kepala (cm)" name="lingkarKepala" value={formData.lingkarKepala} onChange={handleChange} placeholder="50" width="full" isNumber={true} />
                           </div>
                         </div>
 
@@ -413,11 +413,11 @@ export default function App() {
                           </h3>
                            {/* RESPONSIVE UPDATE: Menggunakan lg:grid-cols-2 */}
                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-4">
-                            <InputField name="noKK" label="Nomor Kartu Keluarga" placeholder="16 digit" width="full" isNumber={true} icon={Hash} />
-                             <InputField name="anakKe" label="Anak ke-" placeholder="1" width="half" isNumber={true} />
-                             <InputField name="jmlSaudara" label="Jml Saudara" placeholder="2" width="half" isNumber={true} />
-                             <InputField name="hobby" label="Hobi" placeholder="Olahraga..." width="half" required={false} />
-                             <InputField name="citaCita" label="Cita-cita" placeholder="Guru..." width="half" required={false} />
+                            <InputField label="Nomor Kartu Keluarga" name="noKK" value={formData.noKK} onChange={handleChange} placeholder="16 digit" width="full" isNumber={true} icon={Hash} />
+                             <InputField label="Anak ke-" name="anakKe" value={formData.anakKe} onChange={handleChange} placeholder="1" width="half" isNumber={true} />
+                             <InputField label="Jml Saudara" name="jmlSaudara" value={formData.jmlSaudara} onChange={handleChange} placeholder="2" width="half" isNumber={true} />
+                             <InputField label="Hobi" name="hobby" value={formData.hobby} onChange={handleChange} placeholder="Olahraga..." width="half" required={false} />
+                             <InputField label="Cita-cita" name="citaCita" value={formData.citaCita} onChange={handleChange} placeholder="Guru..." width="half" required={false} />
                           </div>
                         </div>
                       </div>
