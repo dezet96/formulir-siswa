@@ -36,8 +36,8 @@ const InputField = ({
           type={isNumber ? "text" : type}
           inputMode={isNumber ? "numeric" : undefined}
           name={name}
-          value={value} // Menggunakan props value yang dilempar dari App
-          onChange={isNumber ? handleNumberInput : onChange} // Menggunakan props onChange
+          value={value} 
+          onChange={isNumber ? handleNumberInput : onChange} 
           placeholder={placeholder}
           required={required}
           className={`w-full ${Icon ? 'pl-10' : 'pl-4'} pr-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-700 placeholder-slate-400 
@@ -93,7 +93,7 @@ export default function App() {
   // Initial State
   const [formData, setFormData] = useState({
     // 1. Data Pribadi
-    namaLengkap: '', nisn: '', tempatLahir: '', tanggalLahir: '', nik: '',
+    namaLengkap: '', nisn: '', tempatLahir: '', tanggalLahir: '', nik: '', agama: 'Islam', // Tambah Agama
     
     // 2. Alamat & Kontak
     alamat: '', rt: '', rw: '', dusun: '', kelurahan: '', kecamatan: '', kodePos: '',
@@ -138,7 +138,8 @@ export default function App() {
     e.preventDefault();
     setIsSubmitting(true);
     
-    const SCRIPT_URL = "https://script.google.com/a/macros/student.upi.edu/s/AKfycbxO7Ge-iaVb1sENTHRmYl0gmtp0LBpg824lbSwlVLpUxpeC2rcRwMvNnRyIbhyOOX62/exec"; 
+    // --- URL TELAH DIPERBARUI DI SINI ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqCQu2-5eDujWDXmcIVLab-V3Fokz8lloGwPcMVpIvafStt0PHkdIi72P7BQyhK9jg/exec"; 
 
     try {
       await fetch(SCRIPT_URL, {
@@ -166,41 +167,50 @@ export default function App() {
   const optsPenghasilan = ['Kurang dari 500.000', '500.000 - 1 Juta', '1 Juta - 2 Juta', '2 Juta - 5 Juta', '5 Juta - 20 Juta', 'Lebih dari 20 Juta', 'Tidak Berpenghasilan'];
   const optsTransport = ['Jalan Kaki', 'Sepeda', 'Sepeda Motor', 'Mobil Pribadi', 'Antar Jemput Sekolah', 'Angkutan Umum', 'Ojek', 'Perahu/Sampan', 'Lainnya'];
   const optsTinggal = ['Bersama Orang Tua', 'Wali', 'Kos', 'Asrama', 'Panti Asuhan', 'Pesantren', 'Lainnya'];
+  const optsAgama = ['Islam', 'Kristen Protestan', 'Kristen Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Lainnya'];
+
+  // Style global untuk memaksa full width di semua kondisi
+  const GlobalStyle = () => (
+    <style dangerouslySetInnerHTML={{__html: `
+      html, body, #root {
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        background-color: #F3F4F6;
+      }
+      #root {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+    `}} />
+  );
 
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
-        <div className="bg-white rounded-3xl shadow-xl p-6 md:p-10 max-w-md w-full text-center border border-slate-100">
-          <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-            <CheckCircle size={48} className="text-green-500" />
+      <>
+        <GlobalStyle />
+        <div className="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4 font-sans">
+          <div className="bg-white rounded-3xl shadow-xl p-6 md:p-10 max-w-md w-full text-center border border-slate-100">
+            <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+              <CheckCircle size={48} className="text-green-500" />
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-3">Terima Kasih!</h2>
+            <p className="text-slate-500 mb-8 leading-relaxed text-sm md:text-base">Data Anda telah berhasil kami simpan. Silakan hubungi tata usaha jika ada perubahan data.</p>
+            <button onClick={() => window.location.reload()} className="w-full bg-indigo-600 text-white font-semibold py-3.5 rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200">
+              Isi Formulir Baru
+            </button>
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-800 mb-3">Terima Kasih!</h2>
-          <p className="text-slate-500 mb-8 leading-relaxed text-sm md:text-base">Data Anda telah berhasil kami simpan. Silakan hubungi tata usaha jika ada perubahan data.</p>
-          <button onClick={() => window.location.reload()} className="w-full bg-indigo-600 text-white font-semibold py-3.5 rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200">
-            Isi Formulir Baru
-          </button>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{__html: `
-        html, body, #root {
-          width: 100%;
-          min-height: 100vh;
-          margin: 0;
-          padding: 0;
-          background-color: #F3F4F6;
-        }
-        #root {
-          max-width: 100% !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          display: block !important;
-        }
-      `}} />
+      <GlobalStyle />
 
       <div className="min-h-screen w-full bg-[#F3F4F6] py-6 px-4 sm:px-6 lg:px-8 font-sans text-slate-800">
         <div className="max-w-5xl mx-auto">
@@ -238,8 +248,10 @@ export default function App() {
                       <InputField label="Tempat Lahir" name="tempatLahir" value={formData.tempatLahir} onChange={handleChange} placeholder="Kota/Kabupaten kelahiran" width="half" icon={MapPin} />
                       <InputField label="Tanggal Lahir" name="tanggalLahir" value={formData.tanggalLahir} onChange={handleChange} type="date" width="half" />
                       
+                      <SelectField label="Agama" name="agama" value={formData.agama} onChange={handleChange} width="half" options={optsAgama} />
                       <InputField label="No. Reg. Akta Lahir" name="noAkta" value={formData.noAkta} onChange={handleChange} placeholder="Contoh: 1234/KLT/2010" width="half" icon={FileText} />
-                      <SelectField label="Berkebutuhan Khusus" name="kebutuhanKhusus" value={formData.kebutuhanKhusus} onChange={handleChange} width="half" 
+                      
+                      <SelectField label="Berkebutuhan Khusus" name="kebutuhanKhusus" value={formData.kebutuhanKhusus} onChange={handleChange} width="full" 
                         options={['Tidak Ada', 'Netra', 'Rungu', 'Grahita Ringan', 'Grahita Sedang', 'Daksa Ringan', 'Daksa Sedang', 'Laras', 'Wicara', 'Hiperaktif', 'Cerdas Istimewa', 'Bakat Istimewa', 'Kesulitan Belajar', 'Narkoba', 'Indigo', 'Down Syndrome', 'Autis']} />
                     </div>
                   </div>
